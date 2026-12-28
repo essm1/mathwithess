@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="sq">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematika me Esmën</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fb;color:#202343;font:16px/1.5 system-ui}
+header,main{width:min(1040px,92%);margin:auto}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:24px 0;font-size:19px;font-weight:800}
+i{display:inline-block;background:#5644ce;color:white;border-radius:12px;padding:3px 12px;font: bold 25px Georgia;vertical-align:middle}
+nav{background:#e8e9f4;padding:4px;border-radius:16px;gap:2px}
+button,input,select{font:inherit;color:inherit;border:1px solid #dcddec;background:white;border-radius:12px;padding:11px 16px;max-width:100%}
+button{cursor:pointer;font-weight:650}
+button:hover{border-color:#6751d8}
+nav button{background:transparent;border:none;font-size:15px;padding:9px 18px}
+nav .on{background:white;color:#503fc0;box-shadow:0 2px 5px #25296a14}
+section{padding:clamp(20px,4vw,42px);border-radius:26px;background:white;margin:20px 0;box-shadow:0 6px 26px #26245408}
+.hero{background:#342879;color:white;position:relative;overflow:hidden;margin-top:4px}
+svg{position:absolute;right:4%;top:5%;height:90%}
+h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.5px;margin:8px 0}
+small{font-weight:750;letter-spacing:2px;color:#a2f2d9}
+h2{font-size:21px;margin:0 0 14px}
+#grades{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-bottom:24px}
+#grades button{padding:12px 0;font-size:18px}
+.primary,#grades .on{color:white;background:#5946ce;border-color:#5946ce}
+label{display:grid;gap:7px;font-weight:600;flex:1;min-width:155px}
+.row{align-items:end}
+#quiz{text-align:center}
+#question{font-size:clamp(24px,4vw,36px);margin:24px 0}
+input{width:170px}
+#feedback{margin:18px auto;color:#4335a0;font-weight:600}
+progress{accent-color:#5846cf;width:100%}
+#paper li{padding:10px 0;break-inside:avoid}
+[hidden]{display:none!important}
+@media(max-width:800px){svg{display:none}#grades{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:520px){header,nav{justify-content:center}form button{margin-top:10px}.row>*{width:100%}}
+@media print{header,.hero,#controls,#quiz,#tools{display:none}body{background:white;color:black;font-size:12pt}main{width:100%}section{padding:0;box-shadow:none}#keys{break-before:page}}
+</style>
+<header><div><i>∑</i> Matematika me Esmën</div><nav><button id="student">Nxënës</button><button id="teacher">Mësues</button></nav></header>
+<main>
+<section class="hero">
+<small>MATEMATIKË • KLASAT 1–9</small>
+<h1 id="title"></h1><div id="stats"></div>
+<svg viewBox="0 0 300 180" aria-hidden="true">
+<g transform="rotate(-12 85 95)"><rect x="25" y="27" width="114" height="133" rx="22" fill="#b4a4ff"/><path d="M49 94h65M81 62v65" stroke="#342879" stroke-width="17" stroke-linecap="round"/></g>
+<circle cx="191" cy="110" r="62" fill="#87ead0"/><path d="M163 110h56" stroke="#342879" stroke-width="14" stroke-linecap="round"/><g fill="#342879"><circle cx="191" cy="84" r="9"/><circle cx="191" cy="136" r="9"/></g><path d="M251 6l8 24 25 8-25 8-8 24-8-24-25-8 25-8Z" fill="#ffcb68"/></svg>
+</section>
+<section id="controls">
+<h2>Zgjidh klasën</h2><div id="grades"></div>
+<div class="row"><label>Tema<select id="topic"></select></label>
+<label>Niveli<select id="level"><option>Bazë</option><option>Mesatar</option><option>I avancuar</option></select></label>
+<label>Ushtrime<select id="count"><option>5</option><option>10</option><option>15</option></select></label>
+<button class="primary" id="start"></button></div>
+</section>
+<section id="quiz" hidden></section>
+<section id="paper" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let grade=5,teacher=false,items=[],index,score
+const topics=[
+['Mbledhja','Zbritja'],['Mbledhja','Zbritja'],['Shumëzimi','Pjesëtimi'],
+['Pjesëtimi','Perimetri'],['Perimetri','Sipërfaqja'],['Thyesat','Përqindja'],
+['Numrat e plotë','Përqindja'],['Ekuacionet','Fuqitë'],['Ekuacionet','Teorema e Pitagorës']]
+function generate(){
+ const t=$('topic').value,l=$('level').selectedIndex
+ const rand=n=>1+Math.floor(Math.random()*n)
+ const n=grade===1?[5,7,10][l]:grade===2?[10,25,50][l]:[6,10,20][l]
+ const a=rand(n),b=rand(n),c=rand(n)+1,p=[10,25,50,75,20,40][rand(2+l*2)-1],x=a*(l+1)*4,d=rand(7)+2
+ switch(t){
+ case 'Mbledhja':return [a+' + '+b,a+b,'Nisu nga '+a+' dhe ec '+b+' hapa përpara.']
+ case 'Zbritja':return [a+b+' − '+a,b,'Kontrollo me mbledhje. '+b+' + '+a+' = '+(a+b)]
+ case 'Shumëzimi':return [a+' × '+b,a*b,'Mblidh numrin '+a+' me veten gjithsej '+b+' herë.']
+ case 'Pjesëtimi':return [a*c+' ÷ '+c,a,'Kontrollo me shumëzim. '+a+' × '+c+' = '+a*c]
+ case 'Perimetri':return ['Drejtkëndësh '+a+' cm × '+b+' cm. P në cm?',2*(a+b),'P = 2 × ('+a+' + '+b+')']
+ case 'Sipërfaqja':return ['Drejtkëndësh '+a+' cm × '+b+' cm. S në cm²?',a*b,'S = '+a+' × '+b]
+ case 'Thyesat':return [(d-1)+'/'+d+' e '+a*d,a*(d-1),a*d+' ÷ '+d+' = '+a+'. Shumëzo me '+(d-1)+'.']
+ case 'Përqindja':return [p+'% e '+x*5,p*x/20,'Shumëzo '+x*5+' me '+p+' dhe pjesëto me 100.']
+ case 'Numrat e plotë':return ['−'+a+' + '+b,b-a,'Nisu nga −'+a+' dhe lëviz '+b+' njësi djathtas.']
+ case 'Ekuacionet':{let y=grade===9?a-b:a;return [c+'x + '+b+' = '+(c*y+b),y,'Zbrit '+b+' nga të dyja anët. '+c+'x = '+c*y+'. Pjesëto me '+c+'.']}
+ case 'Fuqitë':return [a+['²','³','⁴'][l],a**(l+2),Array(l+2).fill(a).join(' × ')]
+ default:{let m=rand(4+l*3)+1,k=rand(m-1),u=m*m-k*k,v=2*m*k
+ return ['Katetet janë '+u+' dhe '+v+'. Sa është hipotenuza?',m*m+k*k,'c = √('+u+'² + '+v+'²) = √'+(u*u+v*v)]}
+ }
+}
+function clearWork(){$('paper').hidden=$('quiz').hidden=true}
+function stats(){
+ let total=0
+ try{total=Number(localStorage.getItem('esma-'+grade))||0}catch{}
+ $('stats').textContent=teacher?'Përgatit fletë pune me çelës përgjigjesh.':'Klasa '+grade+' · '+total+' përgjigje të sakta në këtë shfletues'
+ return total
+}
+function setup(){
+ clearWork()
+ $('student').className=teacher?'':'on'
+ $('teacher').className=teacher?'on':''
+ $('title').textContent=teacher?'Krijo një fletë pune':'Çfarë do të ushtrosh sot?'
+ $('start').textContent=teacher?'Krijo fletën →':'Fillo praktikën →'
+ $('grades').replaceChildren()
+ for(let i=1;i<=9;i++){
+ let btn=document.createElement('button')
+ btn.textContent=i;btn.className=i===grade?'on':''
+ btn.setAttribute('aria-pressed',i===grade)
+ btn.onclick=()=>{grade=i;setup()}
+ $('grades').append(btn)
+ }
+ $('topic').replaceChildren(...topics[grade-1].map(t=>new Option(t,t)))
+ stats()
+}
+$('student').onclick=()=>{teacher=false;setup()}
+$('teacher').onclick=()=>{teacher=true;setup()}
+document.querySelectorAll('select').forEach(s=>s.onchange=clearWork)
+$('start').onclick=()=>{
+ clearWork()
+ items=[];index=score=0
+ while(items.length<+$('count').value){
+ let q=generate()
+ for(let i=0;i<100&&items.some(r=>r[0]===q[0]);i++)q=generate()
+ items.push(q)
+ }
+ if(teacher){
+ let el=$('paper');el.hidden=false
+ el.innerHTML='<div id="tools"><button id="print">Printo / Ruaj PDF</button> <button id="toggle">Shfaq përgjigjet</button></div><h3>Klasa '+grade+' · '+$('topic').value+' · '+$('level').value+'</h3>Emri _______________________ &nbsp; Data __________<ol>'+items.map(q=>'<li>'+q[0]+' &nbsp; ________</li>').join('')+'</ol><div id="keys" hidden><h2>Çelësi i përgjigjeve · Klasa '+grade+'</h2><ol>'+items.map(q=>'<li>'+q[1]+'</li>').join('')+'</ol></div>'
+ $('print').onclick=()=>window.print()
+ $('toggle').onclick=()=>{$('keys').hidden=!$('keys').hidden;$('toggle').textContent=$('keys').hidden?'Shfaq përgjigjet':'Fshih përgjigjet'}
+ el.scrollIntoView()
+ }else show()
+}
+function show(){
+ let el=$('quiz');el.hidden=false
+ if(index===items.length){
+ el.innerHTML='<h2>Rezultati yt · '+score+' / '+index+'</h2><button id="again">Ushtrohu përsëri</button>'
+ $('again').onclick=()=>$('start').click();return
+ }
+ let [q,a,tip]=items[index]
+ el.innerHTML='<b>Ushtrimi '+(index+1)+' nga '+items.length+'</b><progress max="'+items.length+'" value="'+index+'"></progress><h2 id="question">'+q+'</h2><form><input aria-label="Përgjigjja" id="answer" required type="number" step="1" placeholder="Përgjigjja"> <button class="primary">Kontrollo</button></form><div id="feedback" role="status"></div><button id="next" hidden>Vazhdo →</button>'
+ $('answer').focus()
+ el.scrollIntoView({block:'nearest'})
+ el.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ if($('answer').disabled)return
+ $('answer').disabled=true;e.target.querySelector('button').hidden=true
+ let ok=$('answer').valueAsNumber===a
+ if(ok){score++;try{localStorage.setItem('esma-'+grade,stats()+1)}catch{}stats()}
+ $('feedback').textContent=(ok?'Saktë! ':'Përgjigjja e saktë është '+a+'. ')+tip
+ $('next').hidden=false;$('next').focus()
+ }
+ $('next').onclick=()=>{index++;show()}
+}
+setup()
+</script>
+</html>
